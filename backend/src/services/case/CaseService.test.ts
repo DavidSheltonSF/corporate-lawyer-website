@@ -9,6 +9,9 @@ import { CaseFieldsMocker } from '../../tests/mocks/fields/CaseFieldsMocker.js';
 import { createMockPage } from '../../tests/mocks/createMockPage.js';
 import { PageParams } from '../../types/PageParams.js';
 import { DuplicatedCaseNumberError } from '../../errors/domain/DuplicatedCaseNumberError.js';
+import { CasesStatus } from '../../types/CasesStatus.js';
+import { BrazilState } from '../../types/BrazilState.js';
+import { City } from '../../types/City.js';
 
 describe(`Test ${CaseService.name}`, () => {
   function makeSut() {
@@ -64,9 +67,19 @@ describe(`Test ${CaseService.name}`, () => {
 
       const updateData: UpdateCaseDTO = {
         title: CaseFieldsMocker.mockCaseTitle(),
+        caseNumber: CaseFieldsMocker.mockCaseNumber(),
+        description: CaseFieldsMocker.mockDescription(),
+        court: 'STJ',
+        courtDivision: 'TESTE',
+        status: CasesStatus.open,
+        location: {
+          state: BrazilState.RIO_DE_JANEIRO,
+          city: City.BELFORD_ROXO,
+        },
       };
 
       const expectedCase = CaseMocker.mockCaseDTOWithId();
+      caseRepository.findById.mockResolvedValue(expectedCase);
       caseRepository.updateById.mockResolvedValue(expectedCase);
 
       const updatedCase = await caseService.updateById(fakeId, updateData);
@@ -79,7 +92,16 @@ describe(`Test ${CaseService.name}`, () => {
       const { caseRepository, caseService, fakeId } = makeSut();
 
       const updateData: UpdateCaseDTO = {
-        title: '#81',
+        title: '8$ss@',
+        caseNumber: CaseFieldsMocker.mockCaseNumber(),
+        description: CaseFieldsMocker.mockDescription(),
+        court: 'STJ',
+        courtDivision: 'TESTE',
+        status: CasesStatus.open,
+        location: {
+          state: BrazilState.RIO_DE_JANEIRO,
+          city: City.BELFORD_ROXO,
+        },
       };
 
       await expect(caseService.updateById(fakeId, updateData)).rejects.toThrow(ValidationError);
@@ -90,10 +112,19 @@ describe(`Test ${CaseService.name}`, () => {
       const { caseRepository, caseService, fakeId } = makeSut();
 
       const updateData: UpdateCaseDTO = {
+        title: CaseFieldsMocker.mockCaseTitle(),
         caseNumber: CaseFieldsMocker.mockCaseNumber(),
+        description: CaseFieldsMocker.mockDescription(),
+        court: 'STJ',
+        courtDivision: 'TESTE',
+        status: CasesStatus.open,
+        location: {
+          state: BrazilState.RIO_DE_JANEIRO,
+          city: City.BELFORD_ROXO,
+        },
       };
-
-      caseRepository.existsByCaseNumber.mockResolvedValue(true);
+      const expectedCase = CaseMocker.mockCaseDTOWithId()
+      caseRepository.findById.mockResolvedValue(expectedCase);
 
       await expect(caseService.updateById(fakeId, updateData)).rejects.toThrow(
         DuplicatedCaseNumberError
@@ -105,7 +136,16 @@ describe(`Test ${CaseService.name}`, () => {
       const { caseRepository, caseService, fakeId } = makeSut();
 
       const updateData: UpdateCaseDTO = {
-        title: 'Ação de Testes Com Título Válido',
+        title: CaseFieldsMocker.mockCaseTitle(),
+        caseNumber: CaseFieldsMocker.mockCaseNumber(),
+        description: CaseFieldsMocker.mockDescription(),
+        court: 'STJ',
+        courtDivision: 'TESTE',
+        status: CasesStatus.open,
+        location: {
+          state: BrazilState.RIO_DE_JANEIRO,
+          city: City.BELFORD_ROXO,
+        },
       };
 
       caseRepository.findById.mockResolvedValue(null);
